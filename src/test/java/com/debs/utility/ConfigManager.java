@@ -1,0 +1,62 @@
+package com.debs.utility;
+
+/**
+ * ConfigManager — reads config from: 1. JVM system properties
+ * (-Dgithub.token=...) 2. Environment variables (GITHUB_TOKEN=...) 3.
+ * config.properties file (fallback)
+ *
+ * Priority: JVM prop > env var > properties file
+ */
+public class ConfigManager {
+
+	private static final java.util.Properties props = new java.util.Properties();
+
+	static {
+		try (var is = ConfigManager.class.getResourceAsStream("/config/config.properties")) {
+			if (is != null)
+				props.load(is);
+		} catch (Exception e) {
+			System.err.println("[ConfigManager] Could not load config.properties: " + e.getMessage());
+		}
+	}
+
+	public static String get(String key) {
+		// 1. JVM system property
+		String val = System.getProperty(key);
+		if (val != null && !val.isBlank())
+			return val;
+
+		// 2. Environment variable (convert dots to underscores, uppercase)
+		String envKey = key.replace(".", "_").toUpperCase();
+		val = System.getenv(envKey);
+		if (val != null && !val.isBlank())
+			return val;
+
+		// 3. Properties file
+		return props.getProperty(key, "");
+	}
+
+	public static String getBaseUrl() {
+		return get("base.url");
+	}
+
+	public static String getGithubToken() {
+		return get("github.token");
+	}
+
+	public static String getGithubUsername() {
+		return get("github.username");
+	}
+
+	public static int getThreadCount() {
+		return Integer.parseInt(get("thread.count").isBlank() ? "3" : get("thread.count"));
+	}
+
+	public static int getConnectTimeout() {
+		return Integer.parseInt(get("connect.timeout").isBlank() ? "10000" : get("connect.timeout"));
+	}
+
+	public static int getReadTimeout() {
+		return Integer.parseInt(get("read.timeout").isBlank() ? "15000" : get("read.timeout"));
+	}
+}
