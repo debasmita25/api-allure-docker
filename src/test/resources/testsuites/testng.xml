@@ -9,10 +9,10 @@
 -->
 <suite name="GitHub API Test Suite" parallel="methods" thread-count="4" preserve-order="true" verbose="1">
 
-	<!-- Allure listener for report generation -->
+	<!-- Allure listener for report generation 
 	<listeners>
 		<listener class-name="io.qameta.allure.testng.AllureTestNg" />
-	</listeners>
+	</listeners> -->
 
 	<!-- ── Full Regression Run ─────────────────────────────────────────── -->
 	<test name="GitHub Repository API - Full Regression" preserve-order="true">

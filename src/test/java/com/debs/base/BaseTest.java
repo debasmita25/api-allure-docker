@@ -31,6 +31,18 @@ public class BaseTest {
 	public void globalSetup() {
 		String token = ConfigManager.getGithubToken();
 		String baseUrl = ConfigManager.getBaseUrl();
+		 String user    = ConfigManager.getGithubUsername();
+		 
+	        // Debug print — mask token middle so it's safe to log
+	        String masked = (token == null || token.length() < 8)
+	            ? "NOT SET"
+	            : token.substring(0, 4) + "****" + token.substring(token.length() - 4);
+	        System.out.println("=================================================");
+	        System.out.println("BaseTest Setup");
+	        System.out.println("  Base URL : " + baseUrl);
+	        System.out.println("  Username : " + user);
+	        System.out.println("  Token    : " + masked);
+	        System.out.println("=================================================");
 
 		if (token == null || token.isBlank() || token.startsWith("${")) {
 			throw new IllegalStateException(

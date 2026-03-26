@@ -12,7 +12,7 @@ public class ConfigManager {
 	private static final java.util.Properties props = new java.util.Properties();
 
 	static {
-		try (var is = ConfigManager.class.getResourceAsStream("/config/config.properties")) {
+		try (var is = ResourceLoader.loadFile("config/config.properties")) {
 			if (is != null)
 				props.load(is);
 		} catch (Exception e) {

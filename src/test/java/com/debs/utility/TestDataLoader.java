@@ -12,7 +12,7 @@ public class TestDataLoader {
 
 	/** Load all test cases from a JSON array file under /testdata/ */
 	public static List<JsonNode> loadTestCases(String fileName) {
-		JsonNode array = loadJson("/testdata/" + fileName);
+		JsonNode array = loadJson("testdata/" + fileName);
 		List<JsonNode> list = new ArrayList<>();
 		array.forEach(list::add);
 		return list;
@@ -49,7 +49,7 @@ public class TestDataLoader {
 	}
 
 	private static JsonNode loadJson(String path) {
-		try (InputStream is = TestDataLoader.class.getResourceAsStream(path)) {
+		try (InputStream is = ResourceLoader.loadFile(path)) {
 			if (is == null)
 				throw new RuntimeException("Test data file not found on classpath: " + path);
 			return MAPPER.readTree(is);

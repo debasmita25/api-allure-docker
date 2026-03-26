@@ -20,6 +20,9 @@
 		<slf4j.version>2.0.9</slf4j.version>
 		<logback.version>1.4.14</logback.version>
 		<aspectj.version>1.9.21</aspectj.version>
+		<maven.jar.version>3.3.0</maven.jar.version>
+		<maven.resources.plugin>3.3.1</maven.resources.plugin>
+		<package.directory>${project.build.directory}/docker-resources</package.directory>
 	</properties>
 
 	<dependencies>
@@ -101,6 +104,16 @@
 			<artifactId>logback-classic</artifactId>
 			<version>${logback.version}</version>
 		</dependency>
+		<!-- ═══════════════════════════════════════════════ -->
+		<!--  ASPECTJ WEAVER — required for Allure @Step     -->
+		<!--  Declared as test scope so it copies to libs/   -->
+		<!-- ═══════════════════════════════════════════════ -->
+		<dependency>
+			<groupId>org.aspectj</groupId>
+			<artifactId>aspectjweaver</artifactId>
+			<version>${aspectj.version}</version>
+			<scope>test</scope>
+		</dependency>
 
 	</dependencies>
 	<build>
@@ -162,12 +175,62 @@
 							<goal>copy-dependencies</goal>
 						</goals>
 						<configuration>
-							<outputDirectory>${project.build.directory}/dependency</outputDirectory>
-							<includeScope>test</includeScope>
+							<outputDirectory>${package.directory}/libs</outputDirectory>
+							<!--<includeScope>test</includeScope>-->
 						</configuration>
 					</execution>
 				</executions>
 			</plugin>
+
+			<!-- ═══════════════════════════════════════════ -->
+			<!--  JAR PLUGIN — classes for Docker      -->
+			<!-- ═══════════════════════════════════════════ -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>${maven.jar.version}</version>
+				<configuration>
+					<outputDirectory>${package.directory}/libs</outputDirectory>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>test-jar</goal>
+						</goals>
+						<configuration>
+							<includes>**/*.class</includes>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- ═══════════════════════════════════════════ -->
+			<!--  Resources PLUGIN — resources for Docker      -->
+			<!-- ═══════════════════════════════════════════ -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>${maven.resources.plugin}</version>
+				<executions>
+					<execution>
+						<id>copy-resources</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${package.directory}</outputDirectory>
+							<!--<includeScope>test</includeScope>-->
+							<resources>
+								<resource>
+									<directory>src/test/resources</directory>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
 
 			<!-- ═══════════════════════════════════════════ -->
 			<!--  ALLURE MAVEN PLUGIN                        -->
