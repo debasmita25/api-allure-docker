@@ -33,11 +33,14 @@ public class ConfigManager {
 			return val;
 
 		// 3. Properties file
+		//Key does NOT exist
+		//Returns "" (empty string) instead of null
 		return props.getProperty(key, "");
 	}
 
 	public static String getBaseUrl() {
-		return get("base.url");
+		String env = System.getProperty("test.environment") != null ? System.getProperty("test.environment"): "qa";
+		return get(env+".base.url");
 	}
 
 	public static String getGithubToken() {

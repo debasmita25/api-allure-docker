@@ -1,17 +1,10 @@
-# ── STAGE 1: Build ───────────────────────────────────────────────────────────
-FROM maven:3.9.6-eclipse-temurin-17-alpine AS builder
-
-WORKDIR /build
-COPY pom.xml .
-RUN mvn dependency:go-offline -q
-COPY src ./src
-RUN mvn clean package -DskipTests -q
-
-# ── STAGE 2: Run ─────────────────────────────────────────────────────────────
+#Docker image builder file
 FROM eclipse-temurin:17-jre-alpine
 
-RUN apk add --no-cache bash curl python3 unzip
+# Install required tools
+RUN apk add --no-cache bash curl python3 unzip dos2unix
 
+#Download allure 
 ARG ALLURE_VERSION=2.25.0
 RUN curl -sSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.zip" \
         -o /tmp/allure.zip && \
@@ -20,13 +13,20 @@ RUN curl -sSL "https://github.com/allure-framework/allure2/releases/download/${A
     ln -s /opt/allure/bin/allure /usr/local/bin/allure && \
     rm /tmp/allure.zip
 
-WORKDIR /app
-COPY --from=builder /build/target/docker-resources .
-COPY entrypoint.sh /app/entrypoint.sh
-RUN mkdir -p allure-results allure-report && \
-    chmod +x /app/entrypoint.sh
+# Create working directory
+WORKDIR /home/api-docker
 
-ENV BASE_URL="https://api.github.com"
+# Copy files
+COPY target/docker-resources/ ./
+COPY runner.sh .
+
+# Fix Windows line endings and permissions
+RUN dos2unix runner.sh && chmod +x runner.sh
+RUN chmod -R +x /home/api-docker
+RUN mkdir -p allure-results allure-report
+
+# set env jenkins_mode = false for not running the allure report generation part
 ENV JENKINS_MODE="false"
 
-CMD ["/app/entrypoint.sh"]
+# Run script
+ENTRYPOINT ["./runner.sh"]
