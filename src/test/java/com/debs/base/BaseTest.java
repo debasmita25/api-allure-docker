@@ -5,6 +5,7 @@ import static io.restassured.RestAssured.given;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeSuite;
 
+import com.debs.tests.LearnFrameworkTest;
 import com.debs.utility.ConfigManager;
 import com.debs.utility.FakerDataResolver;
 
@@ -63,20 +64,32 @@ public class BaseTest {
 	}
 
 	/**
-	 * Returns a per-test RequestSpecification with Allure + request/response
+	 * Returns a per-test RequestSpecification with Allure Captures:
+Request details
+Response details
+Attaches them to Allure report + request/response
 	 * logging. Return type: io.restassured.specification.RequestSpecification
 	 *
 	 * Subclasses must import io.restassured.specification.RequestSpecification if
 	 * they store this return value in a local variable or pass it to a method that
 	 * declares RequestSpecification as a parameter type.
+	 * Create a reusable API request builder with logging and reporting baked in.
+	 * given()
+    .spec(BASE_SPEC)
+    .filter(new AllureRestAssured())
+.when()
+    .get("/users")
+.then()
+    .log().ifValidationFails();  logs only on failure
 	 */
 	protected RequestSpecification getSpec() {
-		return given().spec(BASE_SPEC).filter(new AllureRestAssured()).filter(new RequestLoggingFilter())
-				.filter(new ResponseLoggingFilter());
+		return given().spec(BASE_SPEC).filter(new AllureRestAssured());//.filter(new RequestLoggingFilter()).filter(new ResponseLoggingFilter());
 	}
 
+	
 	@AfterSuite
 	public void tearDown() {
 		FakerDataResolver.clearStored();
+		LearnFrameworkTest.clearStoredData();
 	}
 }

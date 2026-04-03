@@ -7,6 +7,7 @@ echo "ASPECTJ       : ${ASPECTJ}"
 echo "TEST_SUITE    : ${TEST_SUITE}"
 echo "TEST_ENV      : ${TEST_ENV:-qa}"
 echo "JENKINS_MODE  : ${JENKINS_MODE}"
+echo "THREAD_COUNT  : ${THREAD_COUNT:-3}"
 echo "-------------------------------------------"
 
 
@@ -17,7 +18,7 @@ java \
   -Dgithub.token="${GITHUB_TOKEN}" \
   -Dgithub.username="${GITHUB_USERNAME}" \
   -Dtest.environment="${TEST_ENV:-qa}" \
-  org.testng.TestNG testsuites/${TEST_SUITE}
+  org.testng.TestNG testsuites/${TEST_SUITE} -threadcount ${THREAD_COUNT:-3}
 
 if [ "${JENKINS_MODE}" = "false" ]; then
   allure generate /home/api-docker/allure-results --output /home/api-docker/allure-report --clean

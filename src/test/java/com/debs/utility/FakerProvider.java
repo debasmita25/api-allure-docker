@@ -8,10 +8,14 @@ import com.github.javafaker.Faker;
  */
 public class FakerProvider {
 
-    private static final ThreadLocal<Faker> FAKER =
-            ThreadLocal.withInitial(Faker::new);
-
-    public static Faker get() {
-        return FAKER.get();
-    }
+	private static final ThreadLocal<Faker> FAKER = new ThreadLocal<Faker>() ;
+	
+	public static Faker get() {
+	    Faker faker = FAKER.get();
+	    if (faker == null) {
+	        faker = new Faker();
+	        FAKER.set(faker);
+	    }
+	    return faker;
+	}
 }

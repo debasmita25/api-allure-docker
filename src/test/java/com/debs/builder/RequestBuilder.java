@@ -1,6 +1,7 @@
 package com.debs.builder;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -56,7 +57,17 @@ public class RequestBuilder {
  
     private static Map<String, String> toMap(JsonNode node) {
         Map<String, String> map = new HashMap<>();
-        node.fields().forEachRemaining(e -> map.put(e.getKey(), e.getValue().asText()));
+//        node.fields().forEachRemaining(e -> map.put(e.getKey(), e.getValue().asText()));
+        Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
+
+        while (fields.hasNext()) {
+            Map.Entry<String, JsonNode> entry = fields.next();
+
+            String key = entry.getKey();
+            String value = entry.getValue().asText();
+
+            map.put(key, value);
+        }
         return map;
     }
 }

@@ -55,10 +55,12 @@ public class ConfigManager {
 		return Integer.parseInt(get("thread.count").isBlank() ? "3" : get("thread.count"));
 	}
 
+	//Connect timeout = “How long will I wait for someone to pick up the phone?”
 	public static int getConnectTimeout() {
 		return Integer.parseInt(get("connect.timeout").isBlank() ? "10000" : get("connect.timeout"));
 	}
 
+	//Read timeout = “Once they pick up, how long will I wait for them to speak?”
 	public static int getReadTimeout() {
 		return Integer.parseInt(get("read.timeout").isBlank() ? "15000" : get("read.timeout"));
 	}

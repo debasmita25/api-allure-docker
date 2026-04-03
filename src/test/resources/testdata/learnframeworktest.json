@@ -1,0 +1,90 @@
+[
+{
+    "testCaseId": "TC_GH_001",
+    "description": "Search GitHub repositories by topic keyword",
+    "group": "REPO_SEARCH",
+    "enabled": true,
+    "request": {
+      "endpoint": "/search/repositories",
+      "method": "GET",
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+        },
+      "queryParams": {
+        "q":        "topic:restassured language:java",
+        "sort":     "stars",
+        "order":    "desc",
+        "per_page": "5"
+      },
+      "body": null
+    },
+    "assertions": {
+      "expectedStatusCode": 200,
+      "responseTimeMs": 8000,
+      "headers": [
+	  {"Cache-Control" : "no-cache"},  
+		  {	"Strict-Transport-Security" : "max-age=31536000; includeSubdomains; preload"}
+	  ],
+      "jsonPathAssertions": [
+        { "path": "total_count",        "condition": "notNull"     },
+        { "path": "items",              "condition": "notNull"     },
+        { "path": "items[0].id",        "condition": "notNull"     },
+        { "path": "items[0].full_name", "condition": "notNull"     },
+        { "path": "items[0].language",  "condition": "equals",     "value": "Java" },
+        { "path": "total_count",        "condition": "greaterThan", "value": "0" },
+		{ "path": "items[0].node_id",        "condition": "notEquals", "value": "10" },
+		{ "path": "items[0].mirror_url",        "condition": "isEmpty" },
+		{ "path": "items[0].license.name",        "condition": "startsWith", "value": "Apache License" },
+		{ "path": "items[0].open_issues_count",  "condition": "lessThan", "value": "2000" }
+      ]
+    }
+  },
+  {
+    "testCaseId": "TC_GH_002",
+    "description": "Search GitHub repositories by topic keyword",
+    "group": "REPO_SEARCH",
+    "enabled": true,
+    "request": {
+      "endpoint": "/search/repositories",
+      "method": "GET",
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      "queryParams": {
+        "q":        "topic:selenium language:java",
+        "sort":     "stars",
+        "order":    "desc",
+        "per_page": "5"
+      },
+      "body": null
+    },
+    "assertions": {
+      "expectedStatusCode": 200,
+      "responseTimeMs": 8000,
+      "jsonPathAssertions": [
+        { "path": "total_count",        "condition": "notNull"     },
+        { "path": "items",              "condition": "notNull"     },
+        { "path": "items[0].id",        "condition": "notNull"     },
+        { "path": "items[0].full_name", "condition": "notNull"     },
+        { "path": "items[0].language",  "condition": "equals",     "value": "Java" },
+        { "path": "total_count",        "condition": "greaterThan", "value": "0" }
+      ]
+    }
+  },
+  {
+    "testCaseId": "TC_GH_003",
+    "description": "Search GitHub repositories by topic keyword",
+    "group": "MULTIPART",
+    "enabled": true,
+    "request": {
+	  "multipart": {
+    "file": "uploadedfiles/test.pdf",
+    "description": "test file"
+     },
+      "body": null
+    }
+  }	
+
+]

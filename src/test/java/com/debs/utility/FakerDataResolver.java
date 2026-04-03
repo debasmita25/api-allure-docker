@@ -1,7 +1,10 @@
 package com.debs.utility;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -32,6 +35,8 @@ import com.github.javafaker.Faker;
 public class FakerDataResolver {
  
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    //basic \\{\\{\\w+\\.\\w+}}  w supports[0-9A-Za-z] and _ S supports everything except whitespace
+    //❌ No extraction ,Avoids greedy bugs without ? matcher will consume }} also with ? matcher stops before }}
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(\\w+)\\.(\\S+?)}}");
  
     /**
@@ -40,6 +45,8 @@ public class FakerDataResolver {
      * Previously ThreadLocal<Map<String, String>> — that gave each thread
      * its own isolated map, so TC_GH_006 could never see what TC_GH_001 stored.
      */
+    //This statement defines a thread-safe, class-level key-value store using ConcurrentHashMap, where the reference is 
+    //immutable (final) but the contents are mutable, enabling safe shared state management in concurrent environments.
     private static final Map<String, String> STORED = new ConcurrentHashMap<>();
  
     // ── Public API ────────────────────────────────────────────────────────────
@@ -83,6 +90,8 @@ public class FakerDataResolver {
     public static void clearStored() {
         STORED.clear();
     }
+    
+  
  
     // ── Resolution Logic ──────────────────────────────────────────────────────
  

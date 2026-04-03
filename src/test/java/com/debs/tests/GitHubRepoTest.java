@@ -119,6 +119,7 @@ public class GitHubRepoTest extends BaseTest {
                 String value    = response.jsonPath().getString(jsonPath);
                 FakerDataResolver.store(entry.getKey(), value);
                 Allure.step("📦 Stored " + entry.getKey() + " = " + value);
+                
             });
         }
  
